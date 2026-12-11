@@ -1,0 +1,28 @@
+{
+ "_readme": "Copy this file to rackforge-maps.json (next to RackForge.amxd) and edit it. 'custom' fills the Custom entry of the Map menu. 'ezd3' and 'gm' add or rename pads of those maps. A note is a MIDI number (36 = C1); a value is a pad name, or {name, piece, choke}. piece: kick snare hihat ride crash china splash tom perc other (pad colour); choke: 1 = the hi-hat group (open hats are cut by closed / pedal). Press Rebuild to apply new names to the last kit.",
+ "custom": {
+  "label": "My kit",
+  "notes": {
+   "36": "Kick",
+   "38": "Snare",
+   "37": "Sidestick",
+   "40": "Snare Rimshot",
+   "42": { "name": "HH Closed", "piece": "hihat", "choke": 1 },
+   "44": { "name": "HH Pedal", "piece": "hihat", "choke": 1 },
+   "46": { "name": "HH Open", "piece": "hihat", "choke": 1 },
+   "48": "Tom 1",
+   "45": "Tom 2",
+   "43": "Tom 3",
+   "41": "Tom 4",
+   "49": "Crash 1",
+   "57": "Crash 2",
+   "51": "Ride",
+   "53": "Ride Bell",
+   "52": "China",
+   "55": "Splash"
+  }
+ },
+ "ezd3": {
+  "notes": {}
+ }
+}

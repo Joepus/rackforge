@@ -1,0 +1,22 @@
+{
+ "kick.hit": 36,
+ "snare.center": 38,
+ "snare.rimshot": 40,
+ "snare.sidestick": 37,
+ "hihat.closed": 42,
+ "hihat.half": 62,
+ "hihat.open": 46,
+ "hihat.pedal": 44,
+ "hihat.footSplash": 21,
+ "ride.bow": 51,
+ "ride.bell": 53,
+ "ride.edge": 59,
+ "crash1.hit": 49,
+ "crash2.hit": 57,
+ "china.hit": 52,
+ "splash.hit": 55,
+ "tom1.hit": 48,
+ "tom2.hit": 45,
+ "tom3.hit": 43,
+ "tom4.hit": 41
+}

@@ -1,0 +1,71 @@
+RackForge 0.5 (2026-12-11)
+- KitForge is now RackForge (Joep), in its own repo Joepus/rackforge. Everything is renamed: the devices
+  (RackForge.amxd, RackForge Probe.amxd), the script files (rackforge-*-v0.5.js), rackforge-maps.json, and the
+  User Library folders it writes (Samples/RackForge, Presets/Instruments/Drum Rack/RackForge) and its settings
+  (~/Library/Application Support/RackForge). Kits made as KitForge stay where they are and keep working.
+- Same behaviour as KitForge 0.4.3. The entries below are KitForge's history (renamed in the text).
+
+RackForge 0.4.3 (2026-12-11)
+- Fix: kits were mono, left only (Joep). The device's audio in/out were 'plugin~ 2' / 'plugout~ 2', which in Max for
+  Live means channel 2 ALONE: RackForge recorded only the plugin's right channel (into the left of the WAV) and passed
+  only that through. Now 'plugin~ 1 2' / 'plugout~ 1 2': stereo in, stereo through, stereo WAVs.
+- Fix: every WAV was the whole recording (3.5 s here): the lead-in and the plugin's latency before the hit and zeros
+  after it, because Live's Max ignored the buffer crop. The hit is now copied into its own buffer and written from
+  there: each file starts on the transient and ends with its tail (the preset already played only the hit's length,
+  but started late by the lead-in).
+- When the map's notes give no sound, the line under the bar names them (e.g. "No sound from the plugin on:
+  HH Closed (F#1 42), HH Open (A#1 46) …") with the hint to try Notes: All.
+- Kits made with 0.4.2 or earlier: CONVERT again (Rebuild can't add the missing right channel).
+
+RackForge 0.4.2 (2026-12-11)
+- Fix: Live said "The preset cannot be loaded" (Joep, Live 12.4.16). Compared with Drum Racks Live saved itself:
+  every pad had Id 0 (Live numbers pads 0, 1, 2 …), the samples were marked as file type 1 (Live writes 2), and the
+  preset referred to itself. Now: unique pad Ids, type 2, sample paths relative to the User Library (as Live writes
+  them, so a copied User Library, e.g. on Push, still finds them) and the preset reference Live 12 writes.
+- Rebuild rewrites the last kit's preset without recording again: press it once after updating.
+
+RackForge 0.4.1 (2026-12-11)
+- StudioPilot is out (Joep: "I do not want to use StudioPilot anymore"): RackForge no longer talks to it. The kit
+  is saved and a new selected MIDI track is made; double-click the preset in the browser to load it there.
+- The User Library is looked up again at every CONVERT (was: once when the device loaded), so changing it in
+  Live's Settings needs no reload.
+
+RackForge 0.4 (2026-12-11)
+- Kits go to the User Library Live actually uses (Joep: "It did not put anything in those folders at all"):
+  0.1-0.3 wrote to the default ~/Music/Ableton/User Library, but Live can be set to use another one (Joep's is on
+  an external SSD). The node helper now reads Live's own setting (Library.cfg in Live's preferences, the Live used
+  last first); Folder… still overrides it.
+
+RackForge 0.3 (2026-12-11)
+- The kit lands on the new track by itself (Joep: "the device did not generate an actual rack … in the next track"):
+  a Max device can't load presets (Live's browser is only open to Remote Scripts), so the node helper asks the
+  StudioPilot control surface (User Library/Remote Scripts/StudioPilot, localhost:9877) to find the new preset in
+  the browser (retrying while Live indexes the file) and load it on the new track. Without StudioPilot active the
+  status says so, and the preset is still in User Library > Presets > Instruments > Drum Rack > RackForge.
+- Hit length follows the sound more tightly (Joep: "check the incoming sound to determine the length"):
+  the plugin's noise floor is measured first (300 ms) and sets the thresholds, a hit ends 100 ms after its tail is
+  Tail dB below its peak or at the noise floor (was 250 ms, and a fixed -90 dBFS floor that a hissing plugin never
+  reached, so its hits ran to Max length), and the next hit waits only until the last tail is 72 dB below the coming
+  hit (was: always down to -80 dBFS, up to 3 s).
+- New Tail menu (-40 / -50 / -60 / -70 dB, default -60): shorter samples and a quicker run at -40/-50.
+  Dynamics is now a number box beside it (same parameter).
+- The line under the bar shows the last hit's length, the average and the noise floor.
+
+RackForge 0.2 (2026-12-11)
+- A progress bar on the strip (Joep: "I would love to see a progress indicator/remaining time indicator"):
+  how far along (by time, so it moves smoothly), the time left as m:ss, and hit n / total · samples · empty notes.
+- The time left learns as it goes: a note takes about what its loudest hit took, notes not reached yet take what
+  that kind of pad took so far (cymbals / open hats ring long, drums and closed hats short), and in Notes: All
+  most unreached notes are expected to be empty. The clock counts down smoothly instead of jumping.
+- The status line names the pad being recorded ("Recording Crash 1 · v96"); the line below shows the run's
+  overview, then where kits go and any warnings. The bar turns green with "<pads> pads · <samples> samples · took m:ss".
+- New file next to the device: rackforge-progress-v0.2.js (the bar). All files are renamed v0.2: replace the 0.1 set.
+
+RackForge 0.1 (2026-12-11)
+- First build: RackForge (Audio Effect) + RackForge Probe (MIDI Effect) convert a drum plugin into a
+  Drum Rack preset with velocity layers (1-8) and round robins (1-4), Sampler per pad, hi-hat choke,
+  pad names and colours from the map (EZdrummer 3 = DrumForge's EZdrummer map, General MIDI, Custom).
+- Notes: Mapped (the map's notes) or All (every sounding note of 0-127).
+- 32-bit float WAVs into User Library/Samples/RackForge, preset into Presets/Instruments/Drum Rack/RackForge,
+  relative sample paths (Push 3 standalone), a new selected MIDI track for the kit.
+- Rebuild (new names / Dynamics without recording), Stop keeps what was recorded, Folder… for a moved User Library.
