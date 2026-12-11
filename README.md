@@ -1,4 +1,4 @@
-# RackForge 0.5.1 — drum plugin → Drum Rack, one click
+# RackForge 0.6 — drum plugin → Drum Rack, one click
 
 RackForge records every pad of a drum plugin (EZdrummer 3, or any plugin on a GM / custom map)
 and writes a **Drum Rack preset** into your User Library. Each pad gets velocity layers and
@@ -19,8 +19,8 @@ plugin's licence asks.
 
 Unzip the folder anywhere that stays put, for example
 `User Library/Presets/Audio Effects/Max Audio Effect/RackForge/`. Keep every file next to the
-two `.amxd` files: `rackforge-v0.5.1.js`, `rackforge-probe-v0.5.1.js`, `rackforge-node-v0.5.1.js` and
-`rackforge-progress-v0.5.1.js`. Coming from KitForge: remove KitForge's files and devices; RackForge replaces them (kits you made stay in
+two `.amxd` files: `rackforge-v0.6.js`, `rackforge-probe-v0.6.js`, `rackforge-node-v0.6.js` and
+`rackforge-progress-v0.6.js`. Coming from KitForge: remove KitForge's files and devices; RackForge replaces them (kits you made stay in
 `Samples/KitForge` and `Presets/Instruments/Drum Rack/KitForge`). Updating later: replace all the files.
 
 ## Use
@@ -35,10 +35,9 @@ two `.amxd` files: `rackforge-v0.5.1.js`, `rackforge-probe-v0.5.1.js`, `rackforg
 4. Press **CONVERT**. The status line names the pad being recorded. The progress bar below it shows
    how far along the run is, the time left and the hit count. The time left gets more accurate as
    cymbals and drums have each been heard once. When it's done:
-   - The samples are in `User Library/Samples/RackForge/<kit>/` as 32-bit float WAVs: no
-     clipping, and the plugin's levels are kept (no normalising).
-   - The preset is in `User Library/Presets/Instruments/Drum Rack/RackForge/<kit>.adg`. In the
-     browser it's under Drums or User Library.
+   - Everything is in **one kit folder**: `User Library/Presets/Instruments/Drum Rack/RackForge/<kit>/`,
+     with the preset `<kit>.adg` and a `Samples` folder of 32-bit float WAVs (no clipping, the
+     plugin's levels kept). In the browser it's under User Library or Drums.
    - A new MIDI track named after the kit is created and selected. **Double-click the preset in
      the browser** to load it there. (Live doesn't let a Max device load a preset itself; this
      is the only step it can't do for you.)
@@ -55,14 +54,17 @@ two `.amxd` files: `rackforge-v0.5.1.js`, `rackforge-probe-v0.5.1.js`, `rackforg
 | Stop | Cancels. The samples recorded so far stay on disk. |
 | Rebuild | Writes the last kit's preset again with the current Dynamics, Map names and `rackforge-maps.json`, without recording again. |
 | Show kit | Shows the preset in Finder / Explorer. |
-| Folder… | RackForge finds the User Library Live uses from Live's own settings, even on another drive. Folder… overrides it; RackForge then uses `<folder>/Samples/RackForge` and `<folder>/Presets/...`. |
+| Folder… | RackForge finds the User Library Live uses from Live's own settings, even on another drive. Folder… overrides it; RackForge then uses `<folder>/Presets/Instruments/Drum Rack/RackForge/<kit>/`. |
 
 ## Push 3 standalone
 
-Make the kit on your computer, then copy the kit's sample folder **and** its `.adg` to Push. Keep
-both under `User Library` in the same places: the preset finds its samples by a path relative to
-the User Library (`Samples/RackForge/<kit>/`). Another way: load the kit in a Set, use
-**File > Collect All and Save**, and send that Set to Push.
+Copy the **kit folder** (`Presets/Instruments/Drum Rack/RackForge/<kit>`) to Push: in Live's
+browser, drag it from User Library into **Places > Push**, into Push's User Library (for example its
+`Presets/Instruments/Drum Rack` folder). The preset finds its samples in the `Samples` folder
+next to it, so it works wherever the folder lands.
+
+For a Set you already made with the kit: **File > Collect All and Save**, then send the Set to Push.
+Live copies the samples into the Set's project folder, so this always works too.
 
 ## Custom maps (GetGood, Superior Drummer, Addictive Drums …)
 

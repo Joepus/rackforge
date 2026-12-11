@@ -7,6 +7,9 @@ const path = require('path');
 const zlib = require('zlib');
 const cp = require('child_process');
 const SIM = require('./sim');
+// 0.6: one folder per kit: <User Library>/Presets/Instruments/Drum Rack/RackForge/<kit>/ with <kit>.adg and Samples/
+function kitFolder(root, kit) { return path.join(root, 'Presets', 'Instruments', 'Drum Rack', 'RackForge', kit); }
+function samplesOf(root, kit) { return path.join(kitFolder(root, kit), 'Samples'); }
 
 function tmp() { return fs.mkdtempSync(path.join(os.tmpdir(), 'rackforge-')); }
 
@@ -19,7 +22,7 @@ test('CONVERT: EZdrummer 3, Mapped, 4 layers -> WAVs + a Drum Rack preset', func
   assert.match(r.ui.status, /^Done/, r.ui.status + ' / ' + JSON.stringify(r.log.filter(function (l) { return l[0] === 'post'; }).slice(-5)));
   const KIT = r.ui.kitname;
   assert.match(KIT, /^EZdrummer 3 2026-12-11 \d{4}$/);
-  const kitDir = path.join(root, 'Samples', 'RackForge', KIT);
+  const kitDir = samplesOf(root, KIT);
   const wavs = fs.readdirSync(kitDir).filter(function (f) { return f.endsWith('.wav'); });
   assert.strictEqual(wavs.length, 19 * 3, 'samples: ' + wavs.length);
   assert.ok(wavs.indexOf('036 Kick v127.wav') >= 0, wavs.slice(0, 5).join(','));
@@ -29,7 +32,7 @@ test('CONVERT: EZdrummer 3, Mapped, 4 layers -> WAVs + a Drum Rack preset', func
   assert.ok(first > 0.001, 'starts at the hit');
   const frames = (kick.length - 44) / 8;
   assert.ok(frames > 48000 * 0.3 && frames < 48000 * 0.6, 'kick length ' + frames / 48000);
-  const adg = path.join(root, 'Presets', 'Instruments', 'Drum Rack', 'RackForge', KIT + '.adg');
+  const adg = path.join(kitFolder(root, KIT), KIT + '.adg');
   assert.ok(fs.existsSync(adg));
   const xml = zlib.gunzipSync(fs.readFileSync(adg)).toString('utf8');
   fs.writeFileSync(path.join(root, 'kit.xml'), xml);
@@ -49,16 +52,16 @@ test('CONVERT: EZdrummer 3, Mapped, 4 layers -> WAVs + a Drum Rack preset', func
     'print(json.dumps(out))'].join('\n'), path.join(root, 'kit.xml')]).toString();
   const pads = JSON.parse(py);
   assert.strictEqual(pads.length, 19);
-  // as Live writes a Drum Rack: pads numbered 0, 1, 2 …; samples Type 2, relative to the User Library (6)
+  // as Live writes a Drum Rack: pads numbered 0, 1, 2 …; samples Type 2, relative to the preset file (1)
   assert.deepStrictEqual(pads.map(function (p) { return p.id; }), pads.map(function (p, i) { return String(i); }));
-  pads.forEach(function (p) { assert.strictEqual(p.type, '2'); assert.strictEqual(p.reltype, '6'); });
+  pads.forEach(function (p) { assert.strictEqual(p.type, '2'); assert.strictEqual(p.reltype, '1'); });
   const kickPad = pads.find(function (p) { return p.note === 36; });
   assert.strictEqual(kickPad.name, 'Kick');
     assert.strictEqual(kickPad.vel.length, 3);
   assert.deepStrictEqual(kickPad.vel[0], [1, 42]);
   assert.strictEqual(pads.find(function (p) { return p.note === 42; }).choke, 1);
   assert.strictEqual(kickPad.choke, 0);
-  assert.strictEqual(kickPad.rel, 'Samples/RackForge/' + KIT + '/036 Kick v042.wav');   // relative to the User Library, as Live writes it
+  assert.strictEqual(kickPad.rel, 'Samples/036 Kick v042.wav');   // relative to the preset: the kit folder works wherever it is copied
   assert.strictEqual(kickPad.rr, 'false');
   // the new track for the kit
   assert.ok(r.log.some(function (l) { return l[0] === 'call' && l[1] === 'create_midi_track' && l[2] === 3; }));
@@ -72,7 +75,7 @@ test('Notes: All finds every sounding note, names unknown ones, round robins', f
   const r = SIM.run({ root: root, sounding: { 36: 0.3, 63: 0.3, 99: 0.2 }, map: 0, mode: 1, layers: 0, rr: 1, maxlen: 0, seconds: 900 });
   assert.match(r.ui.status, /^Done/);
   assert.match(r.ui.bardone, /^3 pads · 6 samples/);
-  const wavs = fs.readdirSync(path.join(root, 'Samples', 'RackForge', r.ui.kitname)).filter(function (f) { return f.endsWith('.wav'); }).sort();
+  const wavs = fs.readdirSync(samplesOf(root, r.ui.kitname)).filter(function (f) { return f.endsWith('.wav'); }).sort();
   assert.deepStrictEqual(wavs, ['036 Kick v127 rr1.wav', '036 Kick v127 rr2.wav', '063 Ds3 63 v127 rr1.wav', '063 Ds3 63 v127 rr2.wav', '099 Ds6 99 v127 rr1.wav', '099 Ds6 99 v127 rr2.wav']);
   assert.ok(r.seconds < 150, 'All mode took ' + r.seconds + ' s (simulated)');
 });
@@ -91,16 +94,15 @@ test('Stop keeps what was recorded; Rebuild writes a preset from it', function (
     beforeConvert: function (c) { ctx = c; } });
   ctx.stop();
   assert.match(r.ctx ? 'x' : 'x', /x/);
-  const dir = path.join(root, 'Samples', 'RackForge');
-  const kit = fs.readdirSync(dir)[0];
-  const n = fs.readdirSync(path.join(dir, kit)).filter(function (f) { return f.endsWith('.wav'); }).length;
+  const kit = fs.readdirSync(path.join(root, 'Presets', 'Instruments', 'Drum Rack', 'RackForge'))[0];
+  const n = fs.readdirSync(samplesOf(root, kit)).filter(function (f) { return f.endsWith('.wav'); }).length;
   assert.ok(n >= 1, 'kept ' + n);
   r.node.sink = function () {};
   let built = null;
   r.node.sink = function (k, v) { if (k === 'built') built = JSON.parse(v); };
   r.node.handlers.rebuild(JSON.stringify({ velScale: 0.5, map: 0 }));
   assert.ok(built && built.samples === n, JSON.stringify(built));
-  const xml = zlib.gunzipSync(fs.readFileSync(path.join(root, 'Presets', 'Instruments', 'Drum Rack', 'RackForge', kit + '.adg'))).toString();
+  const xml = zlib.gunzipSync(fs.readFileSync(path.join(kitFolder(root, kit), kit + '.adg'))).toString();
   assert.match(xml, /<VolumeVelScale>[\s\S]*?<Manual Value="0.5" \/>/);
 });
 
@@ -129,7 +131,7 @@ test('hit length follows the sound: a noisy plugin, short drums, long cymbals, a
     const root = tmp();
     const r = SIM.run({ root: root, sounding: sounding, noise: NOISE, map: 1, mode: 0, layers: 0, maxlen: 2, tail: tail, seconds: 600 });
     assert.match(r.ui.status, /^Done/);
-    const dir = path.join(root, 'Samples', 'RackForge', r.ui.kitname);
+    const dir = samplesOf(root, r.ui.kitname);
     const len = function (f) { return (fs.statSync(path.join(dir, f)).size - 44) / 8 / 48000; };
     return { r: r, kick: len('036 Bass Drum 1 v127.wav'), crash: len('049 Crash Cymbal 1 v127.wav') };
   }
@@ -162,7 +164,7 @@ test('the WAVs: stereo, exactly the hit (no silence before, no zeros after), len
   const root = tmp();
   const r = SIM.run({ root: root, sounding: { 36: 0.4, 49: 2 }, map: 1, layers: 0, maxlen: 1, latencyFrames: 2000, seconds: 300 });
   assert.match(r.ui.status, /^Done/);
-  const dir = path.join(root, 'Samples', 'RackForge', r.ui.kitname);
+  const dir = samplesOf(root, r.ui.kitname);
   const man = JSON.parse(fs.readFileSync(path.join(dir, 'rackforge.json'), 'utf8'));
   man.parts.forEach(function (p) {
     const b = fs.readFileSync(path.join(dir, p.file));
@@ -198,4 +200,19 @@ test('an empty note says whether it was digital silence or a sound below the thr
   assert.match(r.ui.status, /no samples were captured/);
   assert.match(r.ui.progress, /Kick \(C1 36: a sound at -7\d dBFS, under the -70 dBFS threshold\)/);
   assert.match(r.ui.progress, /HH Closed \(F#1 42: digital silence\)/);
+});
+
+test('the kit folder can be copied anywhere (e.g. Push): the preset finds its samples relative to itself', function () {
+  const root = tmp(), push = tmp();
+  const r = SIM.run({ root: root, sounding: { 36: 0.3, 38: 0.3 }, layers: 0, seconds: 120 });
+  const KIT = r.ui.kitname;
+  // copy just the one kit folder into another "User Library", and remove the original
+  fs.cpSync(kitFolder(root, KIT), path.join(push, 'Some', 'Other', 'Place', KIT), { recursive: true });
+  fs.rmSync(root, { recursive: true, force: true });
+  const adg = path.join(push, 'Some', 'Other', 'Place', KIT, KIT + '.adg');
+  const xml = zlib.gunzipSync(fs.readFileSync(adg)).toString();
+  const rels = Array.from(xml.matchAll(/<RelativePathType Value="1" \/>\s*<RelativePath Value="([^"]*)" \/>/g)).map(function (m) { return m[1]; }).filter(function (x) { return /\.wav$/.test(x); });
+  assert.strictEqual(rels.length, 2);
+  rels.forEach(function (rel) { assert.ok(fs.existsSync(path.resolve(path.dirname(adg), rel)), rel); });
+  assert.match(r.ui.status, /RackForge > /);
 });

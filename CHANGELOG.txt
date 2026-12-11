@@ -1,3 +1,12 @@
+RackForge 0.6 (2026-12-11)
+- One folder per kit (Joep: copied to Push, "no audio seems available"; wants the easiest reliable way):
+  <User Library>/Presets/Instruments/Drum Rack/RackForge/<kit>/ holds <kit>.adg AND its Samples/ folder, and the
+  preset finds the samples relative to itself ("Samples/<file>", as Live writes paths relative to a document).
+  Copy that ONE folder anywhere (Push 3's User Library, another computer) and the kit plays; nothing has to sit
+  at a matching place elsewhere any more. 0.5 kept the samples in User Library/Samples/RackForge and pointed at
+  them from the User Library's root: both had to land in exactly the right places.
+- Rebuild still works on kits made before 0.6 (they keep their old layout).
+
 RackForge 0.5.1 (2026-12-11)
 - Empty notes say how quiet they were (Joep: "is that because the vst did not have those or is it the algo?"):
   "HH Closed (F#1 42: digital silence)" = the plugin played nothing at all on that note; "silent, -95 dBFS of noise"

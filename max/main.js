@@ -400,8 +400,8 @@ function built(info) {
   outlet(0, 'bardone', info.pads + ' pads · ' + info.samples + ' samples' + (took ? ' · took ' + took : ''));
   prog(warn.length ? warn.join(' · ') : rootText);
   lastKit = info.kit;
-  if (fresh) { say('Done: double-click "' + info.kit + '" in the browser (User Library > Presets > Instruments > Drum Rack > RackForge) to load it on the new, selected track.'); newTrack(info.kit); }
-  else say('Rebuilt "' + info.kit + '" in User Library > Presets > Instruments > Drum Rack > RackForge.');
+  if (fresh) { say('Done: double-click "' + info.kit + '" in the browser (User Library > Presets > Instruments > Drum Rack > RackForge > ' + info.kit + ') to load it on the new, selected track.'); newTrack(info.kit); }
+  else say('Rebuilt "' + info.kit + '" in User Library > Presets > Instruments > Drum Rack > RackForge > ' + info.kit + '.');
 }
 
 // A new MIDI track right after this one, named after the kit and selected: double-click the preset
