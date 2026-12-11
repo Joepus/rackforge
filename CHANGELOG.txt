@@ -1,3 +1,11 @@
+RackForge 0.5.1 (2026-12-11)
+- Empty notes say how quiet they were (Joep: "is that because the vst did not have those or is it the algo?"):
+  "HH Closed (F#1 42: digital silence)" = the plugin played nothing at all on that note; "silent, -95 dBFS of noise"
+  = nothing but noise / a last tail far below; "a sound at -74 dBFS, under the -70 dBFS threshold" = a real but very
+  soft sound RackForge left out. Also kept in rackforge.json ("empty"), and shown when a run ends with no samples.
+- The first hit of a note not heard yet waits until the last tail is down at the noise floor (or -90 dBFS): a ringing
+  cymbal can no longer leak into the next note's recording and pass for its sound.
+
 RackForge 0.5 (2026-12-11)
 - KitForge is now RackForge (Joep), in its own repo Joepus/rackforge. Everything is renamed: the devices
   (RackForge.amxd, RackForge Probe.amxd), the script files (rackforge-*-v0.5.js), rackforge-maps.json, and the

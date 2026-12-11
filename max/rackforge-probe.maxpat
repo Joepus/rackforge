@@ -99,7 +99,7 @@
     "box": {
      "id": "v8",
      "maxclass": "newobj",
-     "text": "v8 rackforge-probe-v0.5.js",
+     "text": "v8 rackforge-probe-v0.5.1.js",
      "numinlets": 1,
      "numoutlets": 2,
      "outlettype": [
@@ -245,7 +245,7 @@
     "box": {
      "id": "ver",
      "maxclass": "comment",
-     "text": "v0.5",
+     "text": "v0.5.1",
      "fontsize": 8,
      "numinlets": 1,
      "numoutlets": 0,

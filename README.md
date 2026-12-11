@@ -1,4 +1,4 @@
-# RackForge 0.5 — drum plugin → Drum Rack, one click
+# RackForge 0.5.1 — drum plugin → Drum Rack, one click
 
 RackForge records every pad of a drum plugin (EZdrummer 3, or any plugin on a GM / custom map)
 and writes a **Drum Rack preset** into your User Library. Each pad gets velocity layers and
@@ -19,8 +19,8 @@ plugin's licence asks.
 
 Unzip the folder anywhere that stays put, for example
 `User Library/Presets/Audio Effects/Max Audio Effect/RackForge/`. Keep every file next to the
-two `.amxd` files: `rackforge-v0.5.js`, `rackforge-probe-v0.5.js`, `rackforge-node-v0.5.js` and
-`rackforge-progress-v0.5.js`. Coming from KitForge: remove KitForge's files and devices; RackForge replaces them (kits you made stay in
+two `.amxd` files: `rackforge-v0.5.1.js`, `rackforge-probe-v0.5.1.js`, `rackforge-node-v0.5.1.js` and
+`rackforge-progress-v0.5.1.js`. Coming from KitForge: remove KitForge's files and devices; RackForge replaces them (kits you made stay in
 `Samples/KitForge` and `Presets/Instruments/Drum Rack/KitForge`). Updating later: replace all the files.
 
 ## Use

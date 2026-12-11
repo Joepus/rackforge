@@ -1,7 +1,7 @@
 {
   "name": "rackforge",
-  "version": "0.5.0",
-  "release": "0.5",
+  "version": "0.5.1",
+  "release": "0.5.1",
   "description": "RackForge: converts a drum plugin into a Drum Rack preset (velocity layers, round robins) with one click, for Live and Push 3 standalone",
   "private": true,
   "license": "UNLICENSED",

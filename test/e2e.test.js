@@ -177,7 +177,9 @@ test('the WAVs: stereo, exactly the hit (no silence before, no zeros after), len
     assert.ok(tail < L * 0.01, p.file + ': faded out');
   });
   // the empty GM notes are listed by name
-  assert.match(r.ui.progress, /No sound from the plugin on: Acoustic Bass Drum \(B0 35\), Side Stick \(C#1 37\)/);
+  assert.match(r.ui.progress, /No sound from the plugin on: Acoustic Bass Drum \(B0 35: digital silence\), Side Stick \(C#1 37: (digital silence|silent, -9\d dBFS of noise)\)/);
+  assert.deepStrictEqual(man.empty[0], { note: 35, vel: 127, peakDb: null });
+  assert.strictEqual(man.empty[1].note, 37);
 });
 
 test('the device patch: stereo in and out (plugin~ / plugout~ take channel numbers)', function () {
@@ -187,4 +189,13 @@ test('the device patch: stereo in and out (plugin~ / plugout~ take channel numbe
   assert.ok(text.indexOf('record~ rfrec_tmp 2') >= 0);
   const lines = rf.patcher.lines.map(function (l) { return l.patchline.source.join(':') + '>' + l.patchline.destination.join(':'); });
   ['in:0>out:0', 'in:1>out:1', 'in:0>rec:0', 'in:1>rec:1', 'v8:4>outbuf:0', 'outbuf:1>w-t:0'].forEach(function (w) { assert.ok(lines.indexOf(w) >= 0, w); });
+});
+
+test('an empty note says whether it was digital silence or a sound below the threshold', function () {
+  const root = tmp();
+  // the sim's amplitude is 0.8 × (vel/127)^1.6: gain 0.0003 puts a full hit near -72 dBFS, under the -70 dBFS line
+  const r = SIM.run({ root: root, sounding: { 36: 0.3 }, gain: 0.0003, map: 0, layers: 0, seconds: 120 });
+  assert.match(r.ui.status, /no samples were captured/);
+  assert.match(r.ui.progress, /Kick \(C1 36: a sound at -7\d dBFS, under the -70 dBFS threshold\)/);
+  assert.match(r.ui.progress, /HH Closed \(F#1 42: digital silence\)/);
 });

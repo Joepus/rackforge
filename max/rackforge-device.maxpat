@@ -189,7 +189,7 @@
     "box": {
      "id": "v8",
      "maxclass": "newobj",
-     "text": "v8 rackforge-v0.5.js",
+     "text": "v8 rackforge-v0.5.1.js",
      "numinlets": 1,
      "numoutlets": 5,
      "outlettype": [
@@ -305,7 +305,7 @@
     "box": {
      "id": "node",
      "maxclass": "newobj",
-     "text": "node.script rackforge-node-v0.5.js @autostart 1 @watch 0",
+     "text": "node.script rackforge-node-v0.5.1.js @autostart 1 @watch 0",
      "numinlets": 1,
      "numoutlets": 2,
      "outlettype": [
@@ -540,7 +540,7 @@
     "box": {
      "id": "ver",
      "maxclass": "comment",
-     "text": "v0.5 · plugin -> Drum Rack",
+     "text": "v0.5.1 · plugin -> Drum Rack",
      "fontsize": 8.5,
      "numinlets": 1,
      "numoutlets": 0,
@@ -1924,7 +1924,7 @@
     "box": {
      "id": "bar",
      "maxclass": "jsui",
-     "filename": "rackforge-progress-v0.5.js",
+     "filename": "rackforge-progress-v0.5.1.js",
      "numinlets": 1,
      "numoutlets": 0,
      "outlettype": [],

@@ -102,7 +102,11 @@ function node() {
   if (k === 'prepared' && job && job.state === 'prepare') return prepared(JSON.parse(rest));
   if (k === 'built') return built(JSON.parse(rest));
   if (k === 'root') { rootText = 'Kits go to: ' + rest; if (!job) prog(rootText); return; }
-  if (k === 'error') { say('Error: ' + rest); if (job) { outlet(0, 'barphase', 'Error'); finish(false); } return; }
+  if (k === 'error') {
+    say('Error: ' + rest);
+    if (job) { if (job.emptyNotes) prog('No sound from the plugin on: ' + job.emptyNotes.join(', ')); outlet(0, 'barphase', 'Error'); finish(false); }
+    return;
+  }
 }
 function map(i) { P.map = i | 0; }
 function mode(i) { P.mode = i | 0; }
@@ -251,7 +255,11 @@ function analyzeHit() {
   if (r.silent) {
     if (h.first) {                       // the loudest hit of this note made no sound: not in this kit
       j.silent++;
-      (j.emptyNotes = j.emptyNotes || []).push((j.names[h.note] || RF.maps.noteName(h.note)) + ' (' + RF.maps.noteName(h.note) + ' ' + h.note + ')');
+      // how loud it really was: true digital silence means the plugin has nothing on this note; a level just
+      // under the threshold would mean RackForge missed a (very soft) sound
+      var lvlTxt = r.peak < 1e-7 ? 'digital silence' : r.peak < Math.max(j.floor * 2, RF.an.DB(-90)) ? 'silent, ' + db(r.peak) + ' dBFS of noise' : 'a sound at ' + db(r.peak) + ' dBFS, under the -70 dBFS threshold';
+      (j.emptyNotes = j.emptyNotes || []).push((j.names[h.note] || RF.maps.noteName(h.note)) + ' (' + RF.maps.noteName(h.note) + ' ' + h.note + ': ' + lvlTxt + ')');
+      outlet(3, 'empty', JSON.stringify({ note: h.note, vel: h.vel, peakDb: r.peak < 1e-7 ? null : db(r.peak) }));
       j.st.silentNotes++; j.st.silentTime += now() - j.hitStart; j.st.first[h.note] = 0;
       j.i = RF.plan.skipNote(j.list, j.i);
     } else { j.quietLayers++; j.i++; }   // a soft layer below the noise floor: left out of the pad
@@ -308,10 +316,11 @@ function db(v) { return Math.round(20 * Math.log10(Math.max(v, 1e-9))); }
 // note's previous hit, or the kit's loud hits), never below the noise floor. So a kick's room tail
 // doesn't have to die away completely before the next soft layer, only far enough to be inaudible.
 function settleLevel(j) {
-  var h = j.list[j.i], prev = j.notePeak[h.note], expect;
-  if (prev) expect = prev.peak * Math.pow(h.vel / prev.vel, 1.6);
-  else if (j.topPeaks.length) expect = j.topPeaks.slice().sort(function (a, b) { return a - b; })[Math.floor(j.topPeaks.length / 2)];
-  else expect = RF.an.DB(-12);
+  var h = j.list[j.i], prev = j.notePeak[h.note];
+  // a note not heard yet may turn out silent or very soft: the last tail has to be gone (noise floor or -90 dBFS),
+  // or it would be taken for this note's sound (0.5: a crash tail showed up as "peak -75 dBFS" on the next note)
+  if (!prev) return Math.max(j.floor * 2, RF.an.DB(-90));
+  var expect = prev.peak * Math.pow(h.vel / prev.vel, 1.6);
   return Math.max(j.floor * 2, expect * RF.an.DB(-72), RF.an.DB(-100));
 }
 
